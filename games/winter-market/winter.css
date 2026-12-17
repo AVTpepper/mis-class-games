@@ -90,3 +90,12 @@ summary{cursor:pointer}
   .station-banner{padding:.44rem .50rem}
   .question-count{letter-spacing:.07em}
 }
+
+.tic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;max-width:16rem;margin:.5rem 0}
+.tic-grid button{aspect-ratio:1;font-size:1.55rem;font-weight:800}
+.tic-grid button[aria-disabled="true"]{background:#e8e4ff;color:#26184a}
+.gate-options{margin:.65rem 0}
+.gate-options button[aria-pressed="true"]{background:#43306d;color:white}
+#gate-finish{margin-top:.65rem}
+#gate-status{font-weight:700}
+#tip:focus{outline:2px solid #7860a8;outline-offset:3px}

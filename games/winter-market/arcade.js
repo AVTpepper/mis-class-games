@@ -23,7 +23,7 @@ tabs.forEach((tab, i) => {
   });
 });
 
-const memorySymbols = [
+let memorySymbols = [
   ['🧤','mitten'], ['🛷','sled'], ['🦊','fox'],
   ['⛄','snowman'], ['☕','hot chocolate'], ['🎿','skis'],
 ];
@@ -92,6 +92,12 @@ function resetMemory() {
 }
 document.querySelector('#memory-reset').addEventListener('click',resetMemory);
 resetMemory();
+const winterCards = memorySymbols;
+const marketCards = [['🍎','apple'],['🥕','carrot'],['🍞','bread'],['🧀','cheese'],['🫐','berries'],['🌽','corn']];
+document.querySelector('#memory-theme').addEventListener('change', event => {
+  memorySymbols = event.target.value === 'market' ? marketCards : winterCards;
+  resetMemory();
+});
 
 const chessBoard = document.querySelector('#chess-board');
 const chessPieces = { f6:'♔',g6:'♕',h8:'♚' };
@@ -245,7 +251,9 @@ function yourMove(col) {
   fourStatus.textContent='Computer is choosing a column…';
   paintBoard();
   fourTimer=setTimeout(()=>{
-    const col=computerColumn(board);
+    const open = preference.filter(c => freeRow(board,c)>=0);
+    const col = document.querySelector('#four-mode').value === 'easy'
+      ? open[Math.floor(Math.random()*open.length)] : computerColumn(board);
     drop(col,2);
     computerTurn=false;
     if(!ended) fourStatus.textContent='Computer played column '+(col+1)+'. Your turn.';
@@ -263,3 +271,85 @@ function resetFour() {
 }
 document.querySelector('#four-reset').addEventListener('click',resetFour);
 resetFour();
+
+const rpsMoves = Array.from(document.querySelectorAll('[data-rps]'));
+const rpsLabels = ['rock', 'paper', 'scissors'];
+const rpsStatus = document.querySelector('#rps-status');
+let rpsTurns, rpsStudent, rpsComputer;
+function resetRps() {
+  rpsTurns = rpsStudent = rpsComputer = 0;
+  rpsMoves.forEach(button => { button.disabled = false; });
+  rpsStatus.textContent = 'Turn 1 of 3: choose rock, paper, or scissors.';
+}
+rpsMoves.forEach(button => button.addEventListener('click', () => {
+  if (rpsTurns >= 3) return;
+  const student = Number(button.dataset.rps);
+  const computer = Math.floor(Math.random()*3);
+  const outcome = (student-computer+3)%3;
+  rpsTurns++;
+  rpsStudent += Number(outcome === 1);
+  rpsComputer += Number(outcome === 2);
+  const result = ['Tie.', 'You won this turn.', 'The computer won this turn.'][outcome];
+  rpsStatus.textContent = 'Turn '+rpsTurns+' of 3: computer chose '+rpsLabels[computer]+'. '+result+
+    (rpsTurns === 3 ? ' Round finished: you '+rpsStudent+', computer '+rpsComputer+'.' : ' Pick again.');
+  if (rpsTurns === 3) {
+    rpsMoves.forEach(move => { move.disabled = true; });
+    completeGame(4);
+  }
+}));
+document.querySelector('#rps-reset').addEventListener('click', resetRps);
+resetRps();
+
+const ticGrid = document.querySelector('#tic-grid');
+const ticStatus = document.querySelector('#tic-status');
+const ticLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let ticBoard, ticOver;
+const ticCells = Array.from({length:9}, (_,i) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.addEventListener('click', () => playTic(i));
+  ticGrid.append(button);
+  return button;
+});
+function resetTic() {
+  ticBoard = Array(9).fill('');
+  ticOver = false;
+  ticStatus.textContent = 'Your turn: choose an empty square.';
+  paintTic();
+}
+function paintTic() {
+  ticCells.forEach((button, i) => {
+    button.textContent = ticBoard[i] || '·';
+    button.setAttribute('aria-label', 'Row '+(Math.floor(i/3)+1)+', column '+(i%3+1)+': '+(ticBoard[i] || 'empty'));
+    button.setAttribute('aria-disabled', String(ticOver || Boolean(ticBoard[i])));
+  });
+}
+function ticWon(mark) {
+  return ticLines.some(line => line.every(i => ticBoard[i] === mark));
+}
+function ticOpportunity(mark) {
+  for (const line of ticLines) {
+    const blanks = line.filter(i => !ticBoard[i]);
+    if (blanks.length === 1 && line.filter(i => ticBoard[i] === mark).length === 2) return blanks[0];
+  }
+}
+function ticCheck(mark) {
+  if (!ticWon(mark) && ticBoard.includes('')) return false;
+  ticOver = true;
+  ticStatus.textContent = ticWon(mark) ? (mark === 'X' ? 'You win!' : 'The computer wins!') : 'The board is full: a draw!';
+  paintTic();
+  completeGame(5);
+  return true;
+}
+function playTic(i) {
+  if (ticOver || ticBoard[i]) return;
+  ticBoard[i] = 'X';
+  if (ticCheck('X')) return;
+  const computer = ticOpportunity('O') ?? ticOpportunity('X') ?? [4,0,2,6,8,1,3,5,7].find(j => !ticBoard[j]);
+  ticBoard[computer] = 'O';
+  if (ticCheck('O')) return;
+  ticStatus.textContent = 'Computer played row '+(Math.floor(computer/3)+1)+', column '+(computer%3+1)+'. Your turn.';
+  paintTic();
+}
+document.querySelector('#tic-reset').addEventListener('click', resetTic);
+resetTic();
