@@ -83,3 +83,45 @@ a:focus-visible { outline-color: var(--navy); }
   .site-footer { margin-top: 28px; font-size: 10px; flex-wrap: wrap; }
 }
 @media (max-width: 350px) { h1 { font-size: 32px; } .brand { font-size: 14px; } .game-title { font-size: 25px; } .game-details { margin-inline: 8px; padding-inline: 16px; } }
+
+/* Collection worlds and teacher draft helper. */
+.game-card[data-world="winter-market"] .game-art {
+  background: radial-gradient(ellipse at 68% 32%, #5267a0, #263c72 68%, #142750);
+}
+.game-card[data-world="winter-market"] .game-art img { object-fit: contain; object-position: 70% 55%; }
+.game-card[data-world="winter-market"] .game-details { border-top-color: #69b4c6; }
+.game-card[data-world="winter-market"] .button { background: #bcebf0; }
+.game-card[data-world="winter-market"] .button:hover { background: #92dce6; }
+.game-card[data-world="winter-market"] .cover-caption { color: white; }
+@media (min-width: 930px) {
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 36px); }
+  .game-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: stretch; }
+  .game-art { border-radius: 12px 12px 4px 4px; }
+  .game-art img { height: clamp(165px, 16vw, 245px); }
+  .game-details { margin: -20px 10px 0; padding: 18px 22px; display: flex; flex-direction: column; border-radius: 6px 6px 10px 10px; }
+  .game-kicker { margin-bottom: 5px; }
+  .game-title { font-size: clamp(25px, 2.45vw, 36px); }
+  .game-description { margin: 8px 0; }
+  .game-bottom { margin-top: auto; padding-top: 8px; }
+  .game-meta { margin-bottom: 8px; }
+  .cover-caption { bottom: 29px; }
+}
+.teacher-corner {
+  margin-block: 34px 16px; padding: 10px 16px; border: 1px solid var(--rule);
+  border-radius: 8px; color: var(--navy); background: var(--paper); font-size: 15px;
+}
+.teacher-corner summary { cursor: pointer; font-weight: 700; min-height: 44px; display: list-item; padding-block: 12px; }
+.teacher-corner form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; max-width: 700px; }
+.teacher-corner label { display: grid; gap: 5px; font-weight: 700; }
+.teacher-corner input, .teacher-corner textarea {
+  width: 100%; padding: 9px 10px; min-height: 44px; border: 1px solid var(--navy); border-radius: 5px;
+  color: var(--navy); background: white; font: inherit; font-weight: 400;
+}
+.teacher-corner textarea { resize: vertical; }
+.teacher-corner small { font-weight: 400; }
+.teacher-corner .builder-wide { grid-column: 1 / -1; }
+.teacher-corner button { cursor: pointer; justify-self: start; min-height: 44px; padding: 7px 12px; font: inherit; font-weight: 700; color: white; background: var(--navy); border: 1px solid var(--navy); border-radius: 5px; }
+.teacher-actions { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#game-draft { max-width: 700px; }
+#game-entry { font-family: monospace; }
+@media (max-width: 550px) { .teacher-corner form { grid-template-columns: minmax(0, 1fr); } }

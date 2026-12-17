@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <title>Treasure map with a trail of stars</title>
+  <rect width="960" height="600" fill="#263859"/>
+  <path d="M0 470Q210 340 390 486T960 455V600H0Z" fill="#354a6b"/>
+  <g fill="#89c8bd"><circle cx="119" cy="158" r="11"/><circle cx="827" cy="414" r="15"/><circle cx="775" cy="138" r="9"/></g>
+  <path d="M305 142Q475 92 646 140L698 452Q495 412 309 472L270 206Z" fill="#f3bd71" stroke="#151e36" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M305 142Q482 102 646 140L657 179Q486 139 310 184ZM309 472Q500 412 698 452L701 478Q499 435 311 503Z" fill="#cf8c5c"/>
+  <path d="M341 401Q449 373 401 304T516 251Q591 271 607 187" stroke="#8b5361" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 24" fill="none"/>
+  <path d="m597 194 29 30m0-31-30 30" stroke="#ab4950" stroke-width="12" stroke-linecap="round"/>
+  <path d="m534 306 34 63h-68ZM565 325l28 52h-55Z" fill="#558980"/>
+  <path d="M373 198l8 23 25 1-20 15 7 24-20-15-20 15 8-24-20-15 25-1Z" fill="#fff3c2"/>
+  <path d="m205 272 7 17 18 2-14 11 4 18-15-10-15 10 5-18-14-11 18-2Zm549-90 6 18 19 1-15 12 6 18-16-11-15 11 5-18-15-12 19-1Z" fill="#ffd28a"/>
+</svg>
