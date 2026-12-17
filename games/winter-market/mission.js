@@ -23,6 +23,9 @@ const arcadeHome = document.querySelector('#arcade-home');
 const arcadeTabs = Array.from(arcadePanel.querySelectorAll('[data-game]'));
 const first = () => ({ at: 0, q: 0, breaking: false });
 const completedBefore = (at) => stations.slice(0, at).reduce((sum, s) => sum + s.qs.length, 0);
+const stationArt = ['depot', 'ledger', 'sled', 'evidence', 'council'];
+const illustration = (name) =>
+  '<img class="station-art" src="./art/'+name+'.webp" width="320" height="320" alt="" decoding="async">';
 
 function restore() {
   try {
@@ -106,8 +109,9 @@ function showQuestion() {
   const { at, q } = progress;
   const station = stations[at];
   const question = station.qs[q];
-  game.innerHTML = '<small class="badge question-count">Station '+(at+1)+' of '+stations.length+' · Question '+(q+1)+' of '+station.qs.length+'</small>'+
-    '<h2 tabindex="-1">'+station.name+'</h2><p>'+station.brief+'</p>'+(station.extra||'')+
+  game.innerHTML = '<div class="station-banner" data-station="'+stationArt[at]+'"><div>'+
+    '<small class="badge question-count">Station '+(at+1)+' of '+stations.length+' · Question '+(q+1)+' of '+station.qs.length+'</small>'+
+    '<h2 tabindex="-1">'+station.name+'</h2><p>'+station.brief+'</p></div>'+illustration(stationArt[at])+'</div>'+(station.extra||'')+
     '<form><fieldset><legend>'+question.p+'</legend>'+formFields(question)+'</fieldset>'+
     '<div class="actions"><button type="submit">Check answer</button><button type="button" class="hint" id="hint">Show hint</button></div>'+
     '<p id="tip" role="status"></p><p id="feedback" role="status"></p></form>';
@@ -126,7 +130,7 @@ function render(move = false) {
   game.classList.remove('break-stage');
   trail.innerHTML = stations.map((station, i) => '<span class="stamp '+(i<progress.at?'earned':i===progress.at?'active':'')+'"'+(i===progress.at?' aria-current="step"':'')+'>'+(i<progress.at?'✓ ':'')+(i+1)+'. '+station.name+'</span>').join('');
   if (progress.at === stations.length) {
-    game.innerHTML = '<h2 tabindex="-1">The market is open!</h2><p>You restored all five stations.</p><p><strong>Last stamp:</strong> '+stations.at(-1).why+
+    game.innerHTML = '<div class="station-banner" data-station="council"><div><h2 tabindex="-1">The market is open!</h2><p>You restored all five stations.</p></div>'+illustration('council')+'</div><p><strong>Last stamp:</strong> '+stations.at(-1).why+
       '</p><h3>Exit task on paper</h3><ol><li>As a group, write a transferable central idea about how trade can affect people or the environment.</li><li>Each student writes one different line of inquiry and three open concept questions: one Form question and two from other IB key concepts.</li><li>Compare your questions: which source or evidence would help you investigate one of them?</li></ol><p>Ready for a snow break? <a href="#arcade">Visit the winter arcade.</a> Use Reset game below to replay the mission.</p>';
   } else if (progress.breaking) showBreak();
   else showQuestion();
