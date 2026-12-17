@@ -11,7 +11,36 @@ const stations=[
 {name:'Evidence room',brief:'The patrol timed a sample of sled trips. Use the box plot and select the best source for a local road closure claim.',extra:chart+'<p class="fine">Delivery time (hours). The plot shows the spread, not the number of trips.</p>',hint:'The line inside the box is the median. Subtract the left edge of the box from the right edge for the IQR. For a road closure, check who published it and how recently.',why:'The median is 6 hours; the middle half spans 4 to 8 hours, so the IQR is 4 hours. The dated road authority update is directly relevant and traceable.',qs:[num('What is the median delivery time in hours?',6),num('What is the interquartile range (IQR) in hours?',4),choice('Which source is best for checking whether Harbor Road is closed today?',['An undated comment saying the road looks icy','A ski resort brochure from last winter','Today’s road authority bulletin listing closures and update times'],2)]},
 {name:'Inquiry council',brief:'Connect the evidence to Sharing the Planet. Choose a group central idea, narrow it to one student’s line of inquiry, then match three conceptual questions.',extra:'<p class="source"><strong>IB key concept prompts:</strong> Form (What is it like?), Function (How does it work?), Causation (Why is it as it is?), Change (How is it transforming?), Connection (How is it linked?), Perspective (What are the points of view?), Responsibility (What should we do?).</p>',hint:'A central idea is a transferable statement, while a line of inquiry narrows the focus. Form describes features; Connection explores links; Responsibility asks about choices and duties.',why:'The central idea can transfer beyond this market. The line of inquiry narrows it to transport choices. The questions explore Form, Connection, and Responsibility without relying on one fact.',qs:[choice('Which is the strongest group central idea?',['What is a winter market?','The choices communities make about how they trade can affect people and the environment.','North Harbor received 150 oranges.'],1),choice('Which is a focused line of inquiry that could help one student explore that central idea?',['An inquiry into how transportation choices in supply chains affect the environment','An inquiry into everything people sell','An inquiry into whether markets are always good'],0),order('Match the questions to the required sequence: Form, Connection, Responsibility.',['How are shoppers’ choices linked to producers’ decisions?','What responsibilities do sellers have when choosing how goods are transported?','What features are common to local markets?'],[2,0,1])]}
 ];
-const key = 'mis-winter-market-v3';
+const questionHints = [
+  [
+    "Start with whoever makes the raw material. Then think: who sells in bulk, and who sells to the shopper?",
+    "Imagine an arrow showing where the oranges travel. From North Harbor’s point of view, do they come in or go out?",
+    "Demand means how much people want to buy. Supply means how much is available. If more people want the same number of gloves, think about who has more choice: shoppers or sellers."
+  ],
+  [
+    "To find a percent of an amount, divide the percent by 100 and multiply by the total.",
+    "Both parts of a ratio scale by the same number. Find what you multiply 2 by to reach the number of blue scarves, then apply it to the red side.",
+    "Sale price = original price − discount. Discount = original price × (percent ÷ 100)."
+  ],
+  [
+    "Unloading means subtracting. Line up the decimal points and start from the hundredths column.",
+    "Adding another load means addition. Use the amount left after unloading as your starting point, then line up the decimal points.",
+    "Total weight = number of crates × weight per crate. The decimal weight has two digits after the decimal point.",
+    "Number of strips = total rope length ÷ length of one strip. Multiply both lengths by the same power of ten to divide using whole numbers."
+  ],
+  [
+    "The median is the line drawn inside the box. Trace straight down from that line to the scale.",
+    "IQR = upper quartile − lower quartile. Read the right and left edges of the box and find the difference.",
+    "Ask two things: who is responsible for closing roads, and which source was updated recently enough to answer a question about today?"
+  ],
+  [
+    "A central idea is a broad statement you can investigate in more than one place. Look for an idea that connects trade to its effects, not a single fact or a question.",
+    "A line of inquiry is one manageable part of a big idea. Look for a specific choice and something that choice could affect.",
+    "Form asks about features. Connection asks how choices or people are linked. Responsibility asks about duties or what people should do."
+  ]
+];
+const key = 'mis-winter-market-v4';
+const gatedKey = 'mis-winter-market-v3';
 const previousKey = 'mis-winter-market-v2';
 const legacyKey = 'mis-winter-market-v1';
 const game = document.querySelector('#game');
@@ -25,15 +54,17 @@ const arcadeTabs = Array.from(arcadePanel.querySelectorAll('[data-game]'));
 const first = () => ({ at: 0, q: 0, breaking: false });
 const arcadeChooser = arcadePanel.querySelector('.arcade-tabs');
 const practiceLink = document.querySelector('#arcade-link');
-const gateNames = ['Winter Memory', 'Checkmate on Ice', 'Would you rather?', 'Four in a Row'];
-const gateRules = ['Find all six pairs.', 'Find the move that delivers checkmate.', 'Pick one answer and tell your team why.', 'Finish a match against the computer. A win, loss, or draw counts.'];
+const gateChoices = [[0,4], [1], [2], [3,5]];
+const gateNames = ['Winter Memory', 'Checkmate on Ice', 'Would you rather?', 'Four in a Row', 'Rock Paper Scissors', 'Tic-Tac-Toe'];
+let activeGateGame = -1;
+const gateRules = ['Find all six pairs.', 'Find the move that delivers checkmate.', 'Pick one answer and tell your team why.', 'Finish a match against the computer. A win, loss, or draw counts.', 'Play three turns. Ties count.', 'Finish a board. A win, loss, or draw counts.'];
 const stationArt = ['depot', 'ledger', 'sled', 'evidence', 'council'];
 const illustration = (name) =>
   '<img class="station-art" src="./art/'+name+'.webp" width="320" height="320" alt="" decoding="async">';
 
 function restore() {
   try {
-    const raw = localStorage.getItem(key) ?? localStorage.getItem(previousKey);
+    const raw = localStorage.getItem(key) ?? localStorage.getItem(gatedKey) ?? localStorage.getItem(previousKey);
     if (raw !== null) {
       const item = JSON.parse(raw);
       if (item && Number.isInteger(item.at) && item.at >= 0 && item.at <= stations.length &&
@@ -43,6 +74,7 @@ function restore() {
           at: item.at,
           q: item.q,
           breaking: item.breaking === true && item.at > 0 && item.at < stations.length && item.q === 0,
+          gateGame: (gateChoices[item.at - 1] ?? []).includes(item.gateGame) ? item.gateGame : undefined,
         };
       }
     }
@@ -59,6 +91,7 @@ let progress = restore();
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(progress));
+    localStorage.setItem(gatedKey, JSON.stringify(progress));
     localStorage.setItem(previousKey, JSON.stringify(progress));
     localStorage.setItem(legacyKey, String(progress.at));
   } catch {}
@@ -94,32 +127,54 @@ function advance() {
 function showBreak() {
   const { at } = progress;
   const gate = at - 1;
+  const choices = gateChoices[gate];
+  const initialGame = choices.includes(progress.gateGame) ? progress.gateGame : choices[0];
+  const choose = choices.length === 2;
   game.classList.add('break-stage');
-  game.innerHTML = '<div class="break-intro"><small class="badge">❄ Between stations · Game '+at+' of 4</small>'+
-    '<h2 tabindex="-1">Arcade challenge: '+gateNames[gate]+'</h2><p><strong>Stamp earned!</strong> '+stations[gate].why+
-    '</p><p>'+gateRules[gate]+' Then you can start <strong>'+stations[at].name+'</strong>.</p></div>'+
-    '<div id="break-arcade"></div>';
+  game.innerHTML = '<div class="break-intro"><small class="badge">Arcade game '+at+' of 4</small>'+
+    '<h2 tabindex="-1">'+(choose?'Choose one arcade game':'Play '+gateNames[initialGame])+'</h2>'+
+    '<p><strong>Next station: '+stations[at].name+'</strong></p>'+
+    '<details><summary>Review your station</summary><p>'+stations[gate].why+'</p></details>'+
+    (choose?'<div class="actions gate-options" role="group" aria-label="Choose a game">'+choices.map(i=>
+      '<button class="hint" type="button" aria-pressed="false" data-gate-game="'+i+'">'+gateNames[i]+'</button>').join('')+'</div>':'')+
+    '<p id="gate-rule"></p></div><div id="break-arcade"></div>'+
+    '<div id="gate-finish"><p id="gate-status" role="status">Finish one game to unlock the next station.</p>'+
+    '<button type="button" class="continue-mission" disabled>Go to '+stations[at].name+' →</button></div>';
   game.querySelector('#break-arcade').append(arcadePanel);
-  arcadeTabs[gate].click();
-  resetMemory();
-  chessFeedback.textContent = 'Try a move. Think about the king’s escape squares.';
-  dilemma = 0;
-  showDilemma();
-  resetFour();
-  const panel = arcadePanel.querySelectorAll('[data-panel]')[gate];
-  panel.insertAdjacentHTML('beforeend', '<div id="gate-finish"><p id="gate-status" role="status">Complete the game to unlock the next station.</p><button type="button" class="continue-mission" disabled>Start next station →</button></div>');
-  panel.querySelector('.continue-mission').addEventListener('click', () => {
-    if (progress.breaking) return;
-    render(true);
+  function openGame(index) {
+    if (!progress.breaking || index === activeGateGame) return;
+    if (index === 0) resetMemory();
+    if (index === 1) chessFeedback.textContent = 'Try a move. Think about the king’s escape squares.';
+    if (index === 2) { dilemma = 0; showDilemma(); }
+    if (index === 3) resetFour();
+    if (index === 4) resetRps();
+    if (index === 5) resetTic();
+    activeGateGame = index;
+    progress.gateGame = index;
+    save();
+    arcadeTabs[index].click();
+    game.querySelector('#gate-rule').textContent = gateRules[index];
+    game.querySelectorAll('[data-gate-game]').forEach(button => {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.gateGame) === index));
+    });
+  }
+  game.querySelectorAll('[data-gate-game]').forEach(button => button.addEventListener('click', () => {
+    openGame(Number(button.dataset.gateGame));
+  }));
+  activeGateGame = -1;
+  openGame(initialGame);
+  game.querySelector('.continue-mission').addEventListener('click', () => {
+    if (!progress.breaking) render(true);
   });
 }
 
 arcadePanel.addEventListener('arcade-complete', event => {
-  if (!progress.breaking || event.detail !== progress.at - 1) return;
+  if (!progress.breaking || event.detail !== activeGateGame) return;
   progress.breaking = false;
   save();
-  game.querySelector('#gate-status').textContent = 'Challenge complete! The next station is unlocked.';
+  game.querySelector('#gate-status').textContent = 'Game finished! The next station is unlocked.';
   game.querySelector('.continue-mission').disabled = false;
+  game.querySelectorAll('[data-gate-game]').forEach(button => { button.disabled = true; });
 });
 
 function showQuestion() {
@@ -131,20 +186,29 @@ function showQuestion() {
     '<h2 tabindex="-1">'+station.name+'</h2><p>'+station.brief+'</p></div>'+illustration(stationArt[at])+'</div>'+(station.extra||'')+
     '<form><fieldset><legend>'+question.p+'</legend>'+formFields(question)+'</fieldset>'+
     '<div class="actions"><button type="submit">Check answer</button><button type="button" class="hint" id="hint">Show hint</button></div>'+
-    '<p id="tip" role="status"></p><p id="feedback" role="status"></p></form>';
+    '<p id="feedback" role="status"></p><p id="tip" role="status" tabindex="-1" hidden></p></form>';
   const form = game.querySelector('form');
-  game.querySelector('#hint').onclick = () => { game.querySelector('#tip').textContent = station.hint; };
+  const revealHint = () => {
+    const tip = game.querySelector('#tip');
+    tip.hidden = false;
+    tip.textContent = 'Hint: '+questionHints[at][q];
+    tip.focus();
+  };
+  game.querySelector('#hint').onclick = revealHint;
   form.onsubmit = (event) => {
     event.preventDefault();
     if (isCorrect(question, new FormData(form))) advance();
-    else game.querySelector('#feedback').textContent = 'Not quite yet. Try again or use the hint. Your answer is still here.';
+    else {
+      game.querySelector('#feedback').textContent = 'Not quite. Read the hint, then try again. Your answer is still here.';
+      revealHint();
+    }
   };
 }
 
 function render(move = false) {
   // Put the one shared arcade back before replacing any mission markup.
   if (arcadePanel.parentElement !== arcadeHome) arcadeHome.append(arcadePanel);
-  arcadePanel.querySelector('#gate-finish')?.remove();
+  activeGateGame = -1;
   const finished = progress.at === stations.length;
   arcadeHome.hidden = !finished;
   practiceLink.hidden = !finished;
