@@ -2,6 +2,7 @@
 
 const arcade = document.querySelector('#arcade');
 const tabs = Array.from(arcade.querySelectorAll('[data-game]'));
+const completeGame = index => arcade.dispatchEvent(new CustomEvent('arcade-complete', { detail: index }));
 const games = Array.from(arcade.querySelectorAll('[data-panel]'));
 function selectGame(index) {
   tabs.forEach((tab, i) => {
@@ -64,6 +65,7 @@ function flipCard(i) {
     memoryStatus.textContent = matched.size === deck.length
       ? 'All six pairs found in '+tries+' turns!'
       : 'A pair of '+name+' cards! '+matched.size/2+' of 6 pairs found.';
+    if (matched.size === deck.length) completeGame(0);
   } else {
     memoryStatus.textContent = name+' and '+memorySymbols[deck[a]][1]+'. Not a match.';
     memoryTimer = setTimeout(() => {
@@ -115,6 +117,7 @@ document.querySelectorAll('[data-chess]').forEach(button => button.addEventListe
     e8:'Check, but it isn’t mate. The black king can escape to h7.',
     g7:'Checkmate! Your queen covers h8, h7, and g8. Your king on f6 protects the queen on g7.',
   }[move];
+  if (move === 'g7') completeGame(1);
 }));
 
 const dilemmas = [
@@ -141,6 +144,7 @@ function showDilemma(){
 dilemmaOptions.forEach(button => button.addEventListener('click',()=>{
   dilemmaOptions.forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
   dilemmaStatus.textContent = 'You picked: '+button.textContent+'. Defend it in ten seconds!';
+  completeGame(2);
 }));
 document.querySelector('#dilemma-next').addEventListener('click',()=>{
   dilemma=(dilemma+1)%dilemmas.length;
@@ -231,6 +235,7 @@ function drop(col,player) {
   if(ended) fourStatus.textContent=winningCells.length
     ? (player===1?'Four in a row! You win.':'Four in a row for the computer. Try a rematch!')
     : 'Draw! The board is full.';
+  if (ended) completeGame(3);
 }
 function yourMove(col) {
   if(ended||computerTurn||freeRow(board,col)<0) return;
