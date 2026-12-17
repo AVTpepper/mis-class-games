@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#f7f3e8">
   <meta name="description" content="Explore classroom mysteries, solve puzzles and discover new ideas together. Games and learning adventures for PYP 6.">
   <title>MIS Class Games &middot; Choose your next adventure</title>
-  <link rel="icon" href="assets/favicon.svg?v=playground-1" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.svg?v=collection-1" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/theme.css?v=playground-1">
-  <link rel="stylesheet" href="styles.css?v=playground-1">
-  <script src="catalogue.js?v=playground-1" defer></script>
-  <script src="hub.js?v=playground-1" defer></script>
+  <link rel="stylesheet" href="assets/theme.css?v=collection-1">
+  <link rel="stylesheet" href="styles.css?v=collection-1">
+  <script src="catalogue.js?v=collection-1" defer></script>
+  <script src="hub.js?v=collection-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,11 +23,11 @@
   </header>
   <main id="main" class="page-width" tabindex="-1">
     <section id="games" aria-labelledby="welcome-title">
-      <div class="collection-intro"><div><p class="eyebrow">THE LEARNING PLAYGROUND</p><h1 id="welcome-title">Choose your next adventure<span>.</span></h1></div><p>Mysteries to solve. Ideas to try.<br> Pick a game and play together.</p></div>
-      <div id="game-grid" class="game-grid"><noscript><p>Choose <a href="games/midnight-museum/index.html">The Midnight Museum</a> to explore six mysterious rooms. Enable JavaScript to play.</p></noscript></div>
+      <div class="collection-intro"><div><p class="eyebrow">THE ADVENTURE COLLECTION</p><h1 id="welcome-title">Choose your next adventure<span>.</span></h1></div><p>Pick a world. Solve its challenges.<br> See if your team can finish.</p></div>
+      <div id="game-grid" class="game-grid"><noscript><p>Choose <a href="games/midnight-museum/index.html">The Midnight Museum</a> to explore six mysterious rooms. Or head into <a href="games/winter-market/index.html">The Winter Market Rescue</a>. Enable JavaScript to play.</p></noscript></div>
       <template id="game-card-template">
         <article class="game-card">
-          <div class="game-art"><img width="960" height="600" alt=""><span class="game-type"><span class="exhibit-number" aria-hidden="true">01</span><span class="game-type-label"></span></span><span class="cover-caption" aria-hidden="true">A mystery behind every door</span></div>
+          <div class="game-art"><img width="960" height="600" alt=""><span class="game-type"><span class="exhibit-number" aria-hidden="true">01</span><span class="game-type-label"></span></span><span class="cover-caption" aria-hidden="true"></span></div>
           <div class="game-details">
             <p class="game-kicker">YOUR NEXT CHALLENGE</p><h2 class="game-title"></h2><p class="game-description"></p>
             <ul class="subject-tags" aria-label="Subjects"></ul>
@@ -36,6 +36,25 @@
         </article>
       </template>
     </section>
+    <details class="teacher-corner" id="teacher" hidden>
+      <summary>Teacher tools: add a game</summary>
+      <p>If the game isn’t in the repository yet, <a href="https://github.com/AVTpepper/mis-class-games/upload/main/games" target="_blank" rel="noopener noreferrer">upload its folder in GitHub</a> first. This form prepares a card but does not publish or store drafts. Only someone with repository access can publish it.</p>
+      <form id="game-builder">
+        <label>Title <input name="title" maxlength="70" required placeholder="The Lost Lantern"></label>
+        <label>Game folder <input name="folder" maxlength="60" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required placeholder="lost-lantern"><small>Use the exact folder name in <code>games/</code>, with lowercase letters, digits and hyphens.</small></label>
+        <label class="builder-wide">One-sentence description <textarea name="description" rows="2" maxlength="180" required></textarea></label>
+        <label>Duration <input name="duration" maxlength="30" placeholder="25 minutes"></label>
+        <label>Subjects (comma-separated) <input name="subjects" maxlength="65" placeholder="Maths, Inquiry"></label>
+        <button type="submit">Prepare card</button>
+      </form>
+      <div id="game-draft" hidden>
+        <h2>Publish in GitHub</h2>
+        <ol><li>Copy the entry below.</li><li>Open the catalogue in GitHub and paste the entry on a new line just above the final <code>];</code>.</li><li>Commit the change to <code>main</code> (or merge your pull request). When Pages finishes deploying, refresh this collection.</li></ol>
+        <label>Card entry <textarea id="game-entry" readonly rows="9" spellcheck="false"></textarea></label>
+        <div class="teacher-actions"><button type="button" id="copy-game">Copy entry</button> <a href="https://github.com/AVTpepper/mis-class-games/edit/main/catalogue.js" target="_blank" rel="noopener noreferrer">Open catalogue editor ↗</a></div>
+      </div>
+      <p id="teacher-status" role="status"></p>
+    </details>
   </main>
   <footer class="site-footer page-width"><span>MIS Class Games</span><p>PYP 6 <span aria-hidden="true">&middot;</span> Classroom adventures</p></footer>
 </body>

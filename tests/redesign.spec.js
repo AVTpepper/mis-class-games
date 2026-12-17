@@ -22,7 +22,7 @@ async function expectReadableContrast(page,selectors){
 test('hub and museum text and primary controls have readable contrast',async({page})=>{
   await page.goto('/');
   await expectReadableContrast(page,'h1,.game-title,.game-description,.button,.game-meta,.subject-tags');
-  await page.getByRole('link',{name:'Explore game',exact:true}).click();
+  await page.getByRole('article',{name:'The Midnight Museum',exact:true}).getByRole('link',{name:'Explore game',exact:true}).click();
   await expectReadableContrast(page,'#home h1,#home .lead,#enterBtn,.teacher-entry');
   await page.evaluate(()=>{
     started=true;index=2;inspected=[0,1,2];roomFlow={room:2,stage:'lock',part:0};

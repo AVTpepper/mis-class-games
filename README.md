@@ -1,9 +1,10 @@
 # MIS Class Games
 
-A playful, English-language library of games and learning activities for PYP 6. Students choose an activity from the homepage, then play on their classroom device. The first adventure is **The Midnight Museum**, a 20-minute team escape room.
+A playful, English-language library of games and learning activities for PYP 6. Students choose an activity from the homepage, then play on their classroom device. Current adventures include **The Midnight Museum**, a Halloween escape room, and **The Winter Market Rescue**, a five-station team mission.
 
 - Website: https://avtpepper.github.io/mis-class-games/
 - Repository: https://github.com/AVTpepper/mis-class-games
+- Winter: https://avtpepper.github.io/mis-class-games/games/winter-market/
 - Museum: https://avtpepper.github.io/mis-class-games/games/midnight-museum/
 - [Museum classroom guide, teacher notes and answers](games/midnight-museum/README.md)
 - [Design system, artwork and layout conventions](docs/design-system.md)
@@ -21,6 +22,9 @@ Open http://127.0.0.1:4173/. The server also supports `/mis-class-games/` for ch
 The museum keeps its existing browser save keys, so progress from the old website is available at the new address on the same origin (`avtpepper.github.io`), browser and device. Its countdown keeps running while students visit the hub or close the tab. Each game owns its progress and teacher tools; the hub does not read or modify saves. Offline `file:` storage can vary by browser and is separate from hosted website storage.
 
 ## Adding an activity
+
+From the live collection, open **Teacher tools: add a game** below the cards. Fill in the published game’s folder, title and description, then select **Prepare card**. Copy the generated entry, open the GitHub catalogue editor, paste above the final `];`, and commit to `main` (or merge a pull request). The form uses a local map cover by default; it doesn’t publish, collect data or store drafts. GitHub requires repository write access. To publish an entirely new game, first place its playable files in the repository as described below.
+
 
 1. Put the playable activity in `games/<activity-id>/index.html`, keeping its scripts, styles and other game files alongside it.
 2. Add a card illustration to `assets/` and an entry to the `activities` array in `catalogue.js`. Supply a unique `id`, `title`, `description`, relative `href`, `illustration` (`src` and `alt`), `type`, `subjects`, `duration` and `format`. Use the museum entry as an example. List only activities that are ready to play.
