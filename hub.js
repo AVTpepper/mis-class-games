@@ -81,4 +81,5 @@
       status.textContent = 'Entry selected. Copy it using your browser or device.';
     }
   });
+  document.querySelector('#teacher').hidden = false;
 })();
