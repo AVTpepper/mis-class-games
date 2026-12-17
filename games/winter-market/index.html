@@ -1,10 +1,75 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Winter Market Rescue</title>
+<script defer src="./arcade.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e8f3f5;color:#132f3d;font:1rem/1.6 system-ui,sans-serif}header{background:#113341;color:#f0fffd;padding:2rem max(1rem,calc((100vw - 56rem)/2));border-bottom:6px solid #d88a55}header p{max-width:60ch;margin-bottom:0}h1{font-size:clamp(2rem,7vw,4rem);line-height:1;margin:.35rem 0}main{max-width:58rem;padding:1rem;margin:auto}section{background:#fff;border:1px solid #a6c1ca;border-radius:1rem;padding:clamp(1rem,4vw,2rem);margin-block:1rem}button,input,select{font:inherit;border:1px solid #416a74;border-radius:.5rem;padding:.45rem .8rem;min-height:44px;max-width:100%}button{background:#133d4b;color:#fff;cursor:pointer}button:disabled{opacity:.55;cursor:default}button.hint{background:#fff;color:#133d4b}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #954000;outline-offset:3px}.trail{display:flex;flex-wrap:wrap;gap:.45rem}.stamp{border:1px solid #7c9fa7;border-radius:2rem;padding:.18rem .65rem;background:#fff}.earned{background:#c9ecdc}.active{box-shadow:0 0 0 2px #133d4b}fieldset{border:0;padding:0;margin:0 0 1rem;min-width:0}legend{font-weight:bold;margin-bottom:.3rem}label{display:block;margin:.3rem 0}.choice{display:flex;align-items:center;gap:.6rem;min-height:44px;background:#edf5f7;border-radius:.45rem;padding:.2rem .65rem}.choice input{margin:0}.source{border-left:4px solid #427687;background:#eff7f8;padding:.7rem 1rem}.actions{display:flex;flex-wrap:wrap;gap:.6rem}#feedback:not(:empty),#tip:not(:empty){padding:.55rem .8rem;background:#f7ecda;border-radius:.5rem}svg{width:min(100%,520px);display:block}.fine{font-size:.92rem}details{margin-top:1rem}#game h2:focus{outline:none}
 </style>
-<body><header><small>❄ NORTH HARBOR · TEAM MISSION</small><h1>The Winter Market Rescue</h1><p>A snowstorm has stranded the market’s supplies. Rebuild the route, check the numbers, and gather five stamps to reopen the square.</p></header>
-<main><p>Play in teams of 2–4. Share a device, keep scratch paper handy, and rotate who explains and who taps. Allow 30–40 minutes. There is no timer or penalty for retries.</p><div id="trail" class="trail" aria-label="Mission progress"></div><section id="game"></section><div class="actions"><button id="reset" type="button" class="hint">Reset game</button><button id="keep" type="button" hidden>Keep playing</button></div><p id="resetText" role="status" hidden>Click Reset again to erase progress on this device.</p><details class="fine"><summary>Teacher notes and pacing</summary><p>4 minutes to brief teams; allow about 5 minutes per station; save 6 minutes for the exit task. On paper, ask students to show the calculation or reason before submitting. One device is enough; no names or answers are uploaded. Progress stays in this browser when local storage is available.</p></details></main>
+<link rel="stylesheet" href="./winter.css">
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div><small class="badge">❄ North Harbor · Team mission</small><h1>The Winter Market Rescue</h1>
+      <p>A snowstorm has stranded the market’s supplies. Rebuild the route, collect five stamps, and reopen the square.</p>
+      <nav class="links" aria-label="Game modes"><a href="#mission">Mission trail</a><a href="#arcade">Winter arcade</a></nav>
+    </div>
+    <svg class="market-art" viewBox="0 0 480 252" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="winter-sky" x2="0" y2="1"><stop stop-color="#394981"/><stop offset="1" stop-color="#a995d6"/></linearGradient><clipPath id="window"><rect width="480" height="252" rx="26"/></clipPath></defs>
+      <g clip-path="url(#window)">
+        <path fill="url(#winter-sky)" d="M0 0h480v252H0z"/>
+        <circle cx="386" cy="58" r="37" fill="#ffe5a0"/>
+        <path d="M0 147 78 73l69 70 82-90 108 95 59-70 84 78v96H0z" fill="#8198cf"/>
+        <path d="m23 124 55-51 40 41-35-9-13 9-16-3zm158-17 48-54 57 50-37-15-22 8-11-8zm176 16 39-45 38 36-32-8-13 8z" fill="#e1ecff"/>
+        <path d="M0 184q82-37 168-19t153-6 159 3v90H0z" fill="#d0e6f5"/>
+        <path d="M0 219q78-29 167-8t172-6 141 0v47H0z" fill="#f3f8ff"/>
+        <g fill="#406e84"><path d="m29 180 24-66 24 66H60v16H47v-16zm358 5 24-74 25 74h-18v16h-13v-16z"/><path d="m423 199 23-58 24 58h-17v17h-13v-17z"/></g>
+        <g stroke="#483663" stroke-width="4" stroke-linejoin="round">
+          <path fill="#d69071" d="M92 155h108v62H92z"/><path fill="#c7a2d8" d="M262 156h109v61H262z"/>
+          <path fill="#ffe0a2" d="M109 164h74v36h-74zM277 164h78v36h-78z"/>
+          <path fill="#a45883" d="m78 153 34-48h71l31 48z"/><path fill="#507f91" d="m249 153 32-48h74l30 48z"/>
+          <path fill="#e7edff" d="m107 108 10-13 64 1 11 13-27 4-18-3-18 4zM277 108l8-13 69 1 9 13-25 3-17-4-16 5z"/>
+        </g>
+        <g fill="#d2835f"><circle cx="127" cy="187" r="7"/><circle cx="144" cy="185" r="8"/><circle cx="161" cy="187" r="7"/></g>
+        <g fill="#9a6eb2"><rect x="287" y="179" width="17" height="13" rx="2"/><rect x="314" y="176" width="23" height="16" rx="2"/></g>
+        <path fill="none" stroke="#483663" stroke-width="3" d="M65 95q162 65 348-7"/>
+        <g fill="#ffe1a0"><circle cx="85" cy="103" r="4"/><circle cx="135" cy="116" r="4"/><circle cx="188" cy="124" r="4"/><circle cx="241" cy="123" r="4"/><circle cx="295" cy="117" r="4"/><circle cx="349" cy="105" r="4"/><circle cx="398" cy="93" r="4"/></g>
+        <g fill="#f6fbff"><circle cx="32" cy="51" r="2"/><circle cx="133" cy="40" r="3"/><circle cx="313" cy="27" r="2"/><circle cx="450" cy="73" r="2"/><circle cx="200" cy="26" r="2"/><circle cx="64" cy="84" r="2"/><circle cx="381" cy="114" r="3"/></g>
+        <g transform="translate(219 191)"><ellipse cx="0" cy="38" rx="23" ry="5" fill="#b9c9e8"/><circle cy="25" r="15" fill="#fff"/><circle cy="6" r="11" fill="#fff"/><path d="M-10 15l21-1 1 5-23 2z" fill="#a45883"/><path d="M-8 -8h16l3 7h-22z" fill="#4a3e6c"/><circle cx="2" cy="4" r="1.5" fill="#281f43"/><path d="m4 8 8 2-8 2z" fill="#d2835f"/></g>
+      </g>
+    </svg>
+  </div>
+</header>
+<main><div class="mission-head" id="mission"><small class="badge">Five stations · Work as a team</small><h2>Mission trail</h2><p>Play in teams of 2–4. Share a device, keep scratch paper handy, and rotate who explains and who taps. Allow 30–40 minutes. There is no timer or penalty for retries.</p></div><div id="trail" class="trail" aria-label="Mission progress"></div><section id="game"></section><div class="actions"><button id="reset" type="button" class="hint">Reset game</button><button id="keep" type="button" hidden>Keep playing</button></div><p id="resetText" role="status" hidden>Click Reset again to erase progress on this device.</p><details class="fine"><summary>Teacher notes and pacing</summary><p>4 minutes to brief teams; allow about 5 minutes per station; save 6 minutes for the exit task. On paper, ask students to show the calculation or reason before submitting. One device is enough; no names or answers are uploaded. Progress stays in this browser when local storage is available.</p></details>
+<section id="arcade" aria-labelledby="arcade-heading">
+  <div class="arcade-title"><small class="badge">Optional · Play anytime</small><h2 id="arcade-heading">Winter arcade</h2><p>Take a snow break. No scores are uploaded, and these games don’t change your mission progress.</p></div>
+  <div class="arcade-tabs" role="tablist" aria-label="Choose a mini-game">
+    <button type="button" role="tab" id="tab-memory" aria-controls="panel-memory" aria-selected="true" data-game>❄ Memory</button>
+    <button type="button" role="tab" id="tab-chess" aria-controls="panel-chess" aria-selected="false" tabindex="-1" data-game>♞ Chess</button>
+    <button type="button" role="tab" id="tab-dilemma" aria-controls="panel-dilemma" aria-selected="false" tabindex="-1" data-game>🦌 Would you rather?</button>
+    <button type="button" role="tab" id="tab-four" aria-controls="panel-four" aria-selected="false" tabindex="-1" data-game>🟡 Four in a Row</button>
+  </div>
+  <div class="arcade-panel" id="panel-memory" role="tabpanel" aria-labelledby="tab-memory" data-panel>
+    <h3>Winter Memory</h3><p>Flip two cards at a time. Can you find all six matching pairs?</p>
+    <div id="memory-grid" class="memory-grid" aria-label="Memory cards"></div>
+    <p id="memory-status" role="status"></p><button class="hint" id="memory-reset" type="button">Shuffle again</button>
+  </div>
+  <div class="arcade-panel" id="panel-chess" role="tabpanel" aria-labelledby="tab-chess" data-panel hidden>
+    <h3>Checkmate on Ice</h3><p>White to move. Choose the queen move that leaves the black king no escape.</p>
+    <div id="chess-board" class="chess-board" role="img" aria-label="Chessboard. White king on f6, white queen on g6, black king on h8. All other squares empty."></div>
+    <div class="actions"><button type="button" data-chess="h6">Queen to h6</button><button type="button" data-chess="g7">Queen to g7</button><button type="button" data-chess="e8">Queen to e8</button></div>
+    <p id="chess-status" role="status">Try a move. Think about the king’s escape squares.</p>
+  </div>
+  <div class="arcade-panel" id="panel-dilemma" role="tabpanel" aria-labelledby="tab-dilemma" data-panel hidden>
+    <h3>Would you rather?</h3><p id="dilemma-number" class="fine"></p>
+    <div class="dilemma-picks"><button type="button" data-dilemma></button><button type="button" data-dilemma></button></div>
+    <p id="dilemma-status" role="status"></p><button class="hint" type="button" id="dilemma-next">Next silly question</button>
+  </div>
+  <div class="arcade-panel" id="panel-four" role="tabpanel" aria-labelledby="tab-four" data-panel hidden>
+    <h3>Four in a Row</h3><p>You’re the gold discs. The computer uses blue discs with a dashed rim. Drop a disc in a column and connect four across, down, or diagonally.</p>
+    <div class="four-shell"><div id="four-columns" class="four-columns" aria-label="Choose a column"></div><div id="four-board" class="four-board" aria-hidden="true"></div></div>
+    <p id="four-status" role="status"></p><button class="hint" id="four-reset" type="button">New match</button>
+  </div>
+</section>
+</main>
 <script>
 const choice=(p,o,a)=>({p,o,a,t:'choice'});
 const num=(p,a)=>({p,a,t:'num'});
@@ -22,7 +87,7 @@ let at=0;try{const saved=Number(localStorage.getItem(key));if(Number.isInteger(s
 function save(){try{localStorage.setItem(key,at);}catch{}}
 function render(move=false){
  trail.innerHTML=stations.map((s,i)=>'<span class="stamp '+(i<at?'earned':i===at?'active':'')+'"'+(i===at?' aria-current="step"':'')+'>'+(i<at?'✓ ':'')+(i+1)+'. '+s.name+'</span>').join('');
- if(at===stations.length){game.innerHTML='<h2 tabindex="-1">The market is open!</h2><p>You restored all five stations.</p><h3>Exit task on paper</h3><ol><li>As a group, write a transferable central idea about how trade can affect people or the environment.</li><li>Each student writes one different line of inquiry and three open concept questions: one Form question and two from other IB key concepts.</li><li>Compare your questions: which source or evidence would help you investigate one of them?</li></ol><p>Use Reset game below to play again.</p>';}
+ if(at===stations.length){game.innerHTML='<h2 tabindex="-1">The market is open!</h2><p>You restored all five stations.</p><h3>Exit task on paper</h3><ol><li>As a group, write a transferable central idea about how trade can affect people or the environment.</li><li>Each student writes one different line of inquiry and three open concept questions: one Form question and two from other IB key concepts.</li><li>Compare your questions: which source or evidence would help you investigate one of them?</li></ol><p>Ready for a snow break? <a href="#arcade">Visit the winter arcade.</a> Use Reset game below to replay the mission.</p>';}
  else{const s=stations[at];game.innerHTML='<h2 tabindex="-1">'+s.name+'</h2><p>'+s.brief+'</p>'+(s.extra||'')+'<form>'+s.qs.map((q,i)=>'<fieldset><legend>'+q.p+'</legend>'+(q.t==='choice'?q.o.map((x,j)=>'<label class="choice"><input type="radio" name="q'+i+'" value="'+j+'" required>'+x+'</label>').join(''):q.t==='num'?'<label for="q'+i+'" class="fine">Your answer</label><input id="q'+i+'" name="q'+i+'" inputmode="decimal" type="text" required autocomplete="off">':q.o.map((_,j)=>'<label>'+ (j+1)+'. <select name="q'+i+'-'+j+'" required><option value="">Choose…</option>'+q.o.map((x,k)=>'<option value="'+k+'">'+x+'</option>').join('')+'</select></label>').join(''))+'</fieldset>').join('')+'<div class="actions"><button type="submit">Check station</button><button type="button" class="hint" id="hint">Show hint</button><button type="button" id="next" hidden>Continue</button></div><p id="tip" role="status"></p><p id="feedback" role="status"></p></form>';
  const form=game.querySelector('form'),next=game.querySelector('#next'),feedback=game.querySelector('#feedback');game.querySelector('#hint').onclick=()=>game.querySelector('#tip').textContent=s.hint;
  form.onsubmit=e=>{e.preventDefault();const d=new FormData(form);const missed=s.qs.flatMap((q,i)=>{const v=d.get('q'+i);const ok=q.t==='num'?/^\d+(?:[.,]\d+)?$/.test(v.trim())&&Number(v.trim().replace(',','.'))===q.a:q.t==='choice'?v===String(q.a):q.a.every((a,j)=>d.get('q'+i+'-'+j)===String(a));return ok?[]:[i+1];});if(missed.length){feedback.textContent='Try again on '+(missed.length===1?'question ':'questions ')+missed.join(', ')+'. Your answers are still here.';return;}feedback.textContent='Stamp earned! '+s.why;form.querySelectorAll('fieldset').forEach(x=>x.disabled=true);form.querySelector('[type=submit]').disabled=true;next.hidden=false;next.focus();};next.onclick=()=>{at++;save();render(true);};}
